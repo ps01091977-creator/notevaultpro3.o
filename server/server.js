@@ -42,6 +42,9 @@ app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/settings', require('./routes/siteSettings'));
 app.use('/api/contact', require('./routes/contact'));
+app.use('/api/payments', require('./routes/payments'));
+app.use('/api/search', require('./routes/search'));
+app.use('/api/bookmarks', require('./routes/bookmarks'));
 
 // Error middlewares
 app.use(notFound);

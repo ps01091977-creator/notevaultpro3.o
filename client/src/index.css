@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,95 +6,115 @@
 
 @layer base {
   :root {
-    --color-bg: #f9fafb;
+    --color-bg: #f8fafc;
     --color-card: #ffffff;
-    --color-card-hover: #f3f4f6;
-    --color-border: #e5e7eb;
-    --color-text: #111827;
-    --color-muted: #6b7280;
+    --color-card-hover: #f1f5f9;
+    --color-border: #e2e8f0;
+    --color-text: #0f172a;
+    --color-muted: #64748b;
   }
-  
+
   .dark {
-    --color-bg: #0a0a0f;
-    --color-card: #12121a;
-    --color-card-hover: #1a1a24;
-    --color-border: #2a2a35;
-    --color-text: #f3f4f6;
-    --color-muted: #9ca3af;
+    --color-bg: #0f172a;
+    --color-card: #1e293b;
+    --color-card-hover: #334155;
+    --color-border: #334155;
+    --color-text: #f8fafc;
+    --color-muted: #94a3b8;
   }
-  
+
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
     @apply font-sans antialiased;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-dark-card border border-dark-border backdrop-blur-md rounded-xl transition-all duration-300;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    @apply rounded-xl shadow-sm transition-colors duration-200;
   }
-  
+
   .glass-card:hover {
-    @apply border-primary/50 shadow-[0_0_15px_rgba(124,58,237,0.15)];
+    border-color: #cbd5e1;
+  }
+
+  .dark .glass-card:hover {
+    border-color: #475569;
   }
 
   .btn-primary {
-    @apply bg-gradient-to-r from-primary to-accent text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 hover:shadow-glow hover:scale-[1.02] active:scale-95;
+    @apply bg-primary hover:bg-primary-hover text-white font-medium py-2.5 px-5 rounded-lg transition-colors duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed;
   }
-  
+
   .btn-secondary {
-    @apply bg-dark-card border border-dark-border text-gray-300 hover:text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 hover:border-gray-500 hover:bg-dark-cardHover;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    @apply font-medium py-2.5 px-5 rounded-lg transition-colors duration-200 hover:bg-dark-cardHover;
   }
 
   .input-field {
     background-color: var(--color-card);
     border-color: var(--color-border);
     color: var(--color-text);
-    @apply w-full border rounded-lg py-2.5 px-4 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all;
+    @apply w-full border rounded-lg py-2.5 px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors;
   }
 }
 
-/* Custom Scrollbar for dark theme */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background-color: var(--color-bg); 
+  background-color: var(--color-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--color-border); 
+  background-color: var(--color-border);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-card-hover); 
+  background-color: var(--color-muted);
 }
 
-/* React Quill Dark Mode Overrides */
+/* React Quill Theme Overrides */
 .ql-toolbar {
-  @apply bg-dark-card border-dark-border rounded-t-lg !important;
+  background-color: var(--color-card) !important;
+  border-color: var(--color-border) !important;
+  @apply rounded-t-lg !important;
 }
 .ql-container {
-  background-color: var(--color-bg) !important;
+  background-color: var(--color-card) !important;
   border-color: var(--color-border) !important;
   color: var(--color-text) !important;
   @apply border rounded-b-lg !important;
   min-height: 200px;
 }
 .ql-editor.ql-blank::before {
-  color: #6b7280 !important;
+  color: var(--color-muted) !important;
 }
 .ql-stroke {
-  stroke: #d1d5db !important;
+  stroke: var(--color-text) !important;
 }
 .ql-fill {
-  fill: #d1d5db !important;
+  fill: var(--color-text) !important;
 }
 .ql-picker-label {
-  color: #d1d5db !important;
+  color: var(--color-text) !important;
+}
+
+/* Hide horizontal scrollbar on steppers */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

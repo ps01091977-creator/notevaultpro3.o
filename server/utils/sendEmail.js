@@ -16,28 +16,26 @@ const sendEmail = async (options) => {
     transporter = nodemailer.createTransport({
       host: 'smtp.gmail.com',
       port: 465,
-      secure: true, // Use SSL/TLS for standard SMTP port 465
+      secure: true,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
     });
   } else {
-    // Dynamically create a test account on ethereal.email
     const testAccount = await nodemailer.createTestAccount();
     transporter = nodemailer.createTransport({
       host: 'smtp.ethereal.email',
       port: 587,
-      secure: false, // true for 465, false for other ports
+      secure: false,
       auth: {
-        user: testAccount.user, // generated ethereal user
-        pass: testAccount.pass, // generated ethereal password
+        user: testAccount.user,
+        pass: testAccount.pass,
       },
     });
     isTestAccount = true;
   }
 
-  // Force from address to align with EMAIL_USER to pass spam filters (SPF/DKIM alignment)
   const fromName = 'NoteVault Pro';
   const fromEmail = isTestAccount ? (process.env.EMAIL_FROM || 'noreply@notevaultpro.com') : process.env.EMAIL_USER;
 
@@ -47,16 +45,18 @@ const sendEmail = async (options) => {
     subject: options.subject,
     text: options.message,
     html: options.html,
+    ...(options.attachments ? { attachments: options.attachments } : {}),
   };
 
   const info = await transporter.sendMail(mailOptions);
 
   if (isTestAccount) {
-    console.log(`\n=== 📧 TEST EMAIL SENT 📧 ===`);
-    console.log(`To view the OTP email visually, click the link below:`);
+    console.log(`\n=== TEST EMAIL SENT ===`);
     console.log(`Preview URL: ${nodemailer.getTestMessageUrl(info)}`);
-    console.log(`===============================\n`);
+    console.log(`=======================\n`);
   }
+
+  return info;
 };
 
 module.exports = sendEmail;

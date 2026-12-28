@@ -21,6 +21,9 @@ import SubjectDetail from './pages/SubjectDetail';
 import Analytics from './pages/Analytics';
 import AdminContact from './pages/AdminContact';
 import PdfViewer from './pages/PdfViewer';
+import MyPurchases from './pages/MyPurchases';
+import SearchResults from './pages/SearchResults';
+import NotFound from './pages/NotFound';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuthStore();
@@ -43,6 +46,7 @@ function App() {
           <Route path="about" element={<About />} />
           <Route path="contact" element={<Contact />} />
           <Route path="courses" element={<Courses />} />
+          <Route path="search" element={<SearchResults />} />
           <Route path="course/:courseId/semesters" element={<SemestersList />} />
           <Route path="course/:courseId/semesters/:semester/subjects" element={<SubjectsList />} />
           
@@ -51,9 +55,11 @@ function App() {
           <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
           <Route path="analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+          <Route path="purchases" element={<ProtectedRoute><MyPurchases /></ProtectedRoute>} />
           <Route path="admin/contact" element={<ProtectedRoute><AdminContact /></ProtectedRoute>} />
           <Route path="subjects/:id" element={<ProtectedRoute><SubjectDetail /></ProtectedRoute>} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

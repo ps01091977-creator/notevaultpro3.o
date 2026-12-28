@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, MessageSquare } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2 } from 'lucide-react';
 import api from '../api/axios';
 
 const Contact = () => {
@@ -27,202 +26,162 @@ const Contact = () => {
     }
   };
 
-  const fadeIn = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
-  };
-
   return (
-    <div className="h-full flex flex-col gap-12 max-w-6xl mx-auto pb-10">
-      
-      {/* Hero Section */}
-      <motion.div 
-        initial="hidden"
-        animate="visible"
-        variants={fadeIn}
-        className="text-center space-y-6 pt-10"
-      >
-        <span className="px-4 py-1.5 rounded-full bg-primary/10 text-primary font-semibold text-sm tracking-wide">
-          GET IN TOUCH
-        </span>
-        <h1 className="text-4xl md:text-6xl font-extrabold text-dark-text">
-          Let's <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Connect</span>
-        </h1>
-        <p className="text-lg md:text-xl text-dark-muted max-w-2xl mx-auto leading-relaxed">
-          Have a question, need support, or want to collaborate? We'd love to hear from you. Drop us a message below.
-        </p>
-      </motion.div>
+    <div className="max-w-6xl mx-auto space-y-10 pb-10">
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-        
-        {/* Contact Information Cards */}
-        <motion.div 
-          initial="hidden"
-          animate="visible"
-          variants={fadeIn}
-          className="lg:col-span-1 space-y-6"
-        >
-          <div className="glass-card p-8 border border-dark-border h-full flex flex-col justify-center space-y-10">
-            <div>
-              <h3 className="text-2xl font-bold text-dark-text mb-6">Contact Details</h3>
-              <p className="text-dark-muted mb-8 leading-relaxed">
-                Reach out to us through any of the following channels. We usually respond within 24 hours.
-              </p>
+      {/* Header */}
+      <div className="text-center space-y-3 pt-6 max-w-2xl mx-auto">
+        <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-xs tracking-wide uppercase">
+          Get in Touch
+        </span>
+        <h1 className="text-3xl sm:text-5xl font-bold text-dark-text tracking-tight">
+          Contact Us
+        </h1>
+        <p className="text-base sm:text-lg text-dark-muted leading-relaxed">
+          Have a question, need support, or want to collaborate? Drop us a message and we will respond shortly.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Contact Details */}
+        <div className="bg-dark-card border border-dark-border rounded-xl p-6 sm:p-8 shadow-sm space-y-8">
+          <div>
+            <h3 className="text-xl font-bold text-dark-text mb-2">Contact Details</h3>
+            <p className="text-sm text-dark-muted leading-relaxed">
+              Reach out through any of these channels. We usually reply within 24 hours.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                <Mail size={20} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-dark-muted font-medium mb-0.5">Email</p>
+                <a href="mailto:ps01091977@gmail.com" className="text-sm font-semibold text-dark-text hover:text-primary transition-colors break-all">
+                  ps01091977@gmail.com
+                </a>
+              </div>
             </div>
 
-            <div className="space-y-8">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
-                  <Mail size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-dark-muted font-medium mb-1">Email Us</p>
-                  <a href={`mailto:ps01091977@gmail.com`} className="text-lg font-bold text-dark-text hover:text-primary transition-colors truncate block max-w-[200px]">
-                    ps01091977@gmail.com
-                  </a>
-                </div>
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center text-accent shrink-0">
+                <Phone size={20} />
               </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
-                  <Phone size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-dark-muted font-medium mb-1">Call Us</p>
-                  <a href={`tel:9557401677`} className="text-lg font-bold text-dark-text hover:text-accent transition-colors">
-                    +91 9557401677
-                  </a>
-                </div>
+              <div>
+                <p className="text-xs text-dark-muted font-medium mb-0.5">Phone</p>
+                <a href="tel:9557401677" className="text-sm font-semibold text-dark-text hover:text-primary transition-colors">
+                  +91 9557401677
+                </a>
               </div>
+            </div>
 
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center text-green-500 flex-shrink-0">
-                  <MapPin size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-dark-muted font-medium mb-1">Location</p>
-                  <p className="text-lg font-bold text-dark-text">
-                    Noida sec-62
-                  </p>
-                </div>
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <MapPin size={20} />
+              </div>
+              <div>
+                <p className="text-xs text-dark-muted font-medium mb-0.5">Location</p>
+                <p className="text-sm font-semibold text-dark-text">Noida Sec-62</p>
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Contact Form */}
-        <motion.div 
-          initial="hidden"
-          animate="visible"
-          variants={fadeIn}
-          className="lg:col-span-2"
-        >
-          <div className="glass-card p-8 md:p-10 border border-dark-border relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[80px] rounded-full pointer-events-none"></div>
-            
-            <div className="flex items-center gap-3 mb-8">
-              <MessageSquare className="text-primary" size={28} />
-              <h2 className="text-2xl font-bold text-dark-text">Send a Message</h2>
+        <div className="lg:col-span-2 bg-dark-card border border-dark-border rounded-xl p-6 sm:p-8 shadow-sm">
+          <div className="flex items-center gap-2.5 mb-6">
+            <MessageSquare className="text-primary" size={22} />
+            <h2 className="text-xl font-bold text-dark-text">Send a Message</h2>
+          </div>
+
+          {isSent ? (
+            <div className="bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 rounded-xl p-8 text-center space-y-3">
+              <CheckCircle2 size={36} className="text-emerald-600 dark:text-emerald-400 mx-auto" />
+              <h3 className="text-xl font-bold text-emerald-700 dark:text-emerald-400">Message Sent!</h3>
+              <p className="text-sm text-dark-text">Thank you for reaching out. We will get back to you shortly.</p>
             </div>
-
-            {isSent ? (
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="bg-green-500/10 border border-green-500/30 rounded-2xl p-8 text-center space-y-4"
-              >
-                <div className="w-16 h-16 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Send size={32} />
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/30 dark:text-red-400 rounded-lg p-3.5 text-sm font-medium">
+                  {error}
                 </div>
-                <h3 className="text-2xl font-bold text-green-500">Message Sent!</h3>
-                <p className="text-dark-text">Thank you for reaching out. We will get back to you shortly.</p>
-              </motion.div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-4 text-sm font-medium"
-                  >
-                    {error}
-                  </motion.div>
-                )}
+              )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-dark-text ml-1">Your Name</label>
-                    <input 
-                      type="text" 
-                      required
-                      disabled={isSending}
-                      value={formData.name}
-                      onChange={(e) => setFormData({...formData, name: e.target.value})}
-                      className="input-field disabled:opacity-50" 
-                      placeholder="John Doe" 
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-dark-text ml-1">Email Address</label>
-                    <input 
-                      type="email" 
-                      required
-                      disabled={isSending}
-                      value={formData.email}
-                      onChange={(e) => setFormData({...formData, email: e.target.value})}
-                      className="input-field disabled:opacity-50" 
-                      placeholder="john@example.com" 
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-dark-text ml-1">Subject</label>
-                  <input 
-                    type="text" 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-sm font-medium text-dark-text mb-1.5">Your Name</label>
+                  <input
+                    type="text"
                     required
                     disabled={isSending}
-                    value={formData.subject}
-                    onChange={(e) => setFormData({...formData, subject: e.target.value})}
-                    className="input-field disabled:opacity-50" 
-                    placeholder="How can we help you?" 
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="input-field disabled:opacity-60"
+                    placeholder="John Doe"
                   />
                 </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-dark-text ml-1">Message</label>
-                  <textarea 
+                <div>
+                  <label className="block text-sm font-medium text-dark-text mb-1.5">Email Address</label>
+                  <input
+                    type="email"
                     required
-                    rows="5"
                     disabled={isSending}
-                    value={formData.message}
-                    onChange={(e) => setFormData({...formData, message: e.target.value})}
-                    className="input-field resize-none disabled:opacity-50" 
-                    placeholder="Write your message here..."
-                  ></textarea>
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="input-field disabled:opacity-60"
+                    placeholder="john@example.com"
+                  />
                 </div>
+              </div>
 
-                <button 
-                  type="submit" 
+              <div>
+                <label className="block text-sm font-medium text-dark-text mb-1.5">Subject</label>
+                <input
+                  type="text"
+                  required
                   disabled={isSending}
-                  className="btn-primary w-full py-4 text-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                  {isSending ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      Sending Message...
-                    </>
-                  ) : (
-                    <>
-                      Send Message <Send size={20} />
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
-          </div>
-        </motion.div>
+                  value={formData.subject}
+                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                  className="input-field disabled:opacity-60"
+                  placeholder="How can we help you?"
+                />
+              </div>
 
+              <div>
+                <label className="block text-sm font-medium text-dark-text mb-1.5">Message</label>
+                <textarea
+                  required
+                  rows="5"
+                  disabled={isSending}
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  className="input-field resize-none disabled:opacity-60"
+                  placeholder="Write your message here..."
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSending}
+                className="btn-primary w-full py-3 inline-flex items-center justify-center gap-2"
+              >
+                {isSending ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Sending Message...
+                  </>
+                ) : (
+                  <>
+                    Send Message <Send size={16} />
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

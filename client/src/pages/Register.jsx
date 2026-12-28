@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { motion } from 'framer-motion';
 
 const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  
+
   const { register, isLoading, error } = useAuthStore();
   const navigate = useNavigate();
 
@@ -22,85 +21,75 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/20 blur-[120px] rounded-full mix-blend-screen pointer-events-none"></div>
-      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-accent/20 blur-[120px] rounded-full mix-blend-screen pointer-events-none"></div>
-
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md glass-card p-10 relative z-10"
-      >
+    <div className="min-h-screen flex items-center justify-center bg-dark-bg px-4 py-12">
+      <div className="w-full max-w-md bg-dark-card border border-dark-border rounded-2xl shadow-sm p-8 sm:p-10">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-primary to-accent flex items-center justify-center font-bold text-2xl text-white shadow-glow mb-4">
+          <Link to="/" className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary font-bold text-lg text-white mb-4">
             NV
-          </div>
-          <h2 className="text-3xl font-bold mb-2">Create Account</h2>
-          <p className="text-gray-400">Join Note Vault Pro today</p>
+          </Link>
+          <h2 className="text-2xl font-bold text-dark-text mb-1">Create Account</h2>
+          <p className="text-sm text-dark-muted">Join NoteVault Pro today</p>
         </div>
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-3 rounded-lg mb-6 text-center">
+          <div className="bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-400 text-sm p-3 rounded-lg mb-6 text-center">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1.5">Full Name</label>
-              <input
-                type="text"
-                required
-                className="input-field"
-                placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1.5">Email Address</label>
-              <input
-                type="email"
-                required
-                autoComplete="off"
-                className="input-field"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1.5">Password</label>
-              <input
-                type="password"
-                required
-                autoComplete="new-password"
-                className="input-field"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-dark-text mb-1.5">Full Name</label>
+            <input
+              type="text"
+              required
+              className="input-field"
+              placeholder="John Doe"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-dark-text mb-1.5">Email Address</label>
+            <input
+              type="email"
+              required
+              autoComplete="off"
+              className="input-field"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-dark-text mb-1.5">Password</label>
+            <input
+              type="password"
+              required
+              autoComplete="new-password"
+              className="input-field"
+              placeholder="Create a strong password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={isLoading}
-            className="btn-primary w-full py-3 mt-4"
+            className="btn-primary w-full py-2.5 mt-2"
           >
             {isLoading ? 'Creating Account...' : 'Sign Up'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-400 mt-8">
+        <p className="text-center text-sm text-dark-muted mt-7">
           Already have an account?{' '}
-          <Link to="/login" className="text-primary hover:text-primary-light font-medium transition-colors">
+          <Link to="/login" className="text-primary hover:text-primary-hover font-medium transition-colors">
             Sign In
           </Link>
         </p>
-      </motion.div>
+      </div>
     </div>
   );
 };

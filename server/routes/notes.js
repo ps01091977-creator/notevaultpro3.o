@@ -1,15 +1,16 @@
 const express = require('express');
-const { getNotes, createNote, updateNote, deleteNote, togglePinNote } = require('../controllers/notesController');
-const { protect, admin } = require('../middleware/auth');
+const { getNotes, getNoteById, createNote, updateNote, deleteNote, togglePinNote } = require('../controllers/notesController');
+const { protect, optionalProtect, admin } = require('../middleware/auth');
 const { upload, uploadToCloudinary } = require('../config/cloudinary');
 
 const router = express.Router();
 
 router.route('/')
-  .get(getNotes)
+  .get(optionalProtect, getNotes)
   .post(protect, admin, createNote);
 
 router.route('/:id')
+  .get(optionalProtect, getNoteById)
   .put(protect, admin, updateNote)
   .delete(protect, admin, deleteNote);
 

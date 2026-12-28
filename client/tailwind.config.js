@@ -17,30 +17,21 @@ export default {
           muted: 'var(--color-muted)'
         },
         primary: {
-          DEFAULT: '#7c3aed',
-          hover: '#6d28d9',
-          light: '#8b5cf6'
+          DEFAULT: '#2563eb',
+          hover: '#1d4ed8',
+          light: '#3b82f6'
         },
         accent: {
-          DEFAULT: '#06b6d4',
-          hover: '#0891b2'
+          DEFAULT: '#0f766e',
+          hover: '#115e59'
         }
       },
       boxShadow: {
-        glow: '0 0 15px rgba(124, 58, 237, 0.5)',
+        glow: '0 1px 3px 0 rgba(15, 23, 42, 0.1), 0 1px 2px -1px rgba(15, 23, 42, 0.1)',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
-      animation: {
-        'glow': 'glow 2s ease-in-out infinite alternate',
-      },
-      keyframes: {
-        glow: {
-          '0%': { boxShadow: '0 0 5px #7c3aed, 0 0 10px #7c3aed' },
-          '100%': { boxShadow: '0 0 10px #7c3aed, 0 0 20px #06b6d4' },
-        }
-      }
     },
   },
   plugins: [],

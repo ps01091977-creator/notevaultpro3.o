@@ -1,35 +1,42 @@
 const Course = require('../models/Course');
 
-// @desc    Get all courses
+// @desc    Get all courses/boards/exams
 // @route   GET /api/courses
 // @access  Public
 const getCourses = async (req, res, next) => {
   try {
-    const courses = await Course.find({});
+    const query = {};
+    if (req.query.category) query.category = req.query.category;
+    if (req.query.stream) query.stream = req.query.stream;
+    const courses = await Course.find(query).sort({ category: 1, stream: 1, name: 1 });
     res.json(courses);
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Create a course
+// @desc    Create a course/board/exam
 // @route   POST /api/courses
 // @access  Private/Admin
 const createCourse = async (req, res, next) => {
   try {
-    const { name, durationYears, maxSemesters, branches } = req.body;
+    const { name, category, stream, description, levelLabel, durationYears, maxSemesters, branches } = req.body;
     const courseExists = await Course.findOne({ name });
 
     if (courseExists) {
       res.status(400);
-      throw new Error('Course already exists');
+      throw new Error('Course or board already exists');
     }
 
     const course = await Course.create({
-      name,
-      durationYears,
-      maxSemesters,
-      branches: branches || []
+      name: name.trim(),
+      category: category || 'college',
+      stream: stream || (category === 'school' ? 'School Boards' : 'General'),
+      description: description || '',
+      levelLabel: levelLabel || (category === 'school' ? 'Class' : 'Semester'),
+      durationYears: Number(durationYears) || (category === 'school' ? 12 : 3),
+      maxSemesters: Number(maxSemesters) || (category === 'school' ? 12 : 6),
+      branches: Array.isArray(branches) && branches.length > 0 ? branches : ['General']
     });
 
     res.status(201).json(course);

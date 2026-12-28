@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
   avatar: { type: String, default: '' },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   isVerified: { type: Boolean, default: false },
+  savedNotes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Note' }],
   otp: { type: String },
   otpExpires: { type: Date }
 }, { timestamps: true });
