@@ -560,6 +560,7 @@ const Home = () => {
             <Link to="/contact" className="hover:text-primary transition-colors">Contact</Link>
             <Link to="/search" className="hover:text-primary transition-colors">Search</Link>
             <Link to="/courses" className="hover:text-primary transition-colors">All Courses</Link>
+            <Link to="/admin" className="hover:text-primary transition-colors">Admin</Link>
           </div>
           <p>© {new Date().getFullYear()} {settings?.siteName || 'NoteVault Pro'}. All rights reserved.</p>
         </div>

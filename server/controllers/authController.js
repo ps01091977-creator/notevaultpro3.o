@@ -160,8 +160,8 @@ const resendOtp = async (req, res, next) => {
 const loginUser = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-
-    const user = await User.findOne({ email });
+    const normalizedEmail = (email || '').trim();
+    const user = await User.findOne({ email: new RegExp(`^${normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') });
 
     if (user && (await user.matchPassword(password))) {
       // Allow login if isVerified is true OR if it's an old account where isVerified is undefined

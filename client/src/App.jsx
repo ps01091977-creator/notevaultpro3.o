@@ -24,6 +24,7 @@ import PdfViewer from './pages/PdfViewer';
 import MyPurchases from './pages/MyPurchases';
 import SearchResults from './pages/SearchResults';
 import NotFound from './pages/NotFound';
+import AdminPanel from './pages/AdminPanel';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuthStore();
@@ -56,6 +57,7 @@ function App() {
           <Route path="notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
           <Route path="analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
           <Route path="purchases" element={<ProtectedRoute><MyPurchases /></ProtectedRoute>} />
+          <Route path="admin" element={<AdminPanel />} />
           <Route path="admin/contact" element={<ProtectedRoute><AdminContact /></ProtectedRoute>} />
           <Route path="subjects/:id" element={<ProtectedRoute><SubjectDetail /></ProtectedRoute>} />
         </Route>

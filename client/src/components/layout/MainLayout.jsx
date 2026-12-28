@@ -16,7 +16,8 @@ import {
   Moon,
   Inbox,
   ShoppingBag,
-  Search
+  Search,
+  ShieldCheck
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -112,6 +113,7 @@ const MainLayout = () => {
   }
 
   if (user?.role === 'admin') {
+    navItems.push({ name: 'Admin Panel', path: '/admin', icon: ShieldCheck });
     navItems.push({ name: 'Enquiries', path: '/admin/contact', icon: Inbox });
   }
 

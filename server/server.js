@@ -4,13 +4,14 @@ const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
 const connectDB = require('./config/db');
+const ensureAdmin = require('./utils/ensureAdmin');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
 // Load env vars
 dotenv.config();
 
-// Connect to database
-connectDB();
+// Connect to database and ensure admin account if configured via env
+connectDB().then(() => ensureAdmin());
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use('/api/contact', require('./routes/contact'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/search', require('./routes/search'));
 app.use('/api/bookmarks', require('./routes/bookmarks'));
+app.use('/api/admin', require('./routes/admin'));
 
 // Error middlewares
 app.use(notFound);
