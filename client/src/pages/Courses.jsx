@@ -125,21 +125,12 @@ const Courses = () => {
 
   const courseSemesters = useMemo(() => {
     if (!selectedCourse || isSchool) return [];
-    if (selectedCourse.levelLabel === 'Stage' || selectedCourse.levelLabel === 'Year') {
-      return Array.from({ length: selectedCourse.maxSemesters }, (_, i) => i + 1);
-    }
-    if (!selectedYear) return [];
-    const yearNum = parseInt(selectedYear, 10);
-    if (isNaN(yearNum)) return Array.from({ length: selectedCourse.maxSemesters }, (_, i) => i + 1);
-    const sems = [];
-    const startSem = yearNum * 2 - 1;
-    const endSem = yearNum * 2;
-    if (startSem <= selectedCourse.maxSemesters) sems.push(startSem);
-    if (endSem <= selectedCourse.maxSemesters) sems.push(endSem);
-    return sems;
-  }, [selectedCourse, selectedYear, isSchool]);
+    return Array.from({ length: selectedCourse.maxSemesters || 1 }, (_, i) => i + 1);
+  }, [selectedCourse, isSchool]);
 
-  // Adaptive step calculation
+  // Adaptive step calculation:
+  // School:  Category → Board → Class → Stream (11-12) → Material → Subject
+  // College: Category → Field → Course (B.Tech) → Branch (CSE) → Semester (1..8) → Material → Subject
   const currentStep = useMemo(() => {
     if (!selectedCategory) return 'category';
     if (!isSchool && selectedCategory === 'college' && !selectedStream && !selectedCourse) return 'stream';
@@ -150,12 +141,11 @@ const Courses = () => {
       if (!selectedMaterial) return 'material';
       return 'subject';
     }
-    if (!selectedYear) return 'year';
     if (!selectedBranch) return 'branch';
     if (!selectedSemester) return 'semester';
     if (!selectedMaterial) return 'material';
     return 'subject';
-  }, [selectedCategory, isSchool, selectedStream, selectedCourse, selectedYear, selectedBranch, selectedSemester, selectedMaterial]);
+  }, [selectedCategory, isSchool, selectedStream, selectedCourse, selectedBranch, selectedSemester, selectedMaterial]);
 
   const steps = useMemo(() => {
     if (isSchool) {
@@ -599,17 +589,22 @@ const Courses = () => {
                     const next = {
                       category: selectedCategory,
                       course: selectedCourse.name,
-                      year: selectedYear,
                       branch: selectedBranch,
                       semester: String(sem)
                     };
+                    if (selectedYear) next.year = selectedYear;
                     if (selectedStream) next.stream = selectedStream;
                     updateParams(next);
                   }}
-                  className="p-5 rounded-xl bg-dark-bg border border-dark-border hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center gap-2 transition-colors"
+                  className="p-5 rounded-xl bg-dark-bg border border-dark-border hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center gap-1.5 transition-colors"
                 >
                   <span className="text-xs uppercase font-medium text-dark-muted">{selectedCourse?.levelLabel || 'Semester'}</span>
                   <span className="text-2xl font-bold text-dark-text">{sem}</span>
+                  {(selectedCourse?.levelLabel || 'Semester') === 'Semester' && (
+                    <span className="text-[11px] text-dark-muted">
+                      Year {Math.ceil(sem / 2)}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>

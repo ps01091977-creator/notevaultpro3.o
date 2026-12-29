@@ -464,6 +464,43 @@ const AdminContentManager = ({ courses, initialTarget, onToast, onError, onStats
             </select>
           </div>
 
+          {!isSchool && (
+            <div>
+              <label className="block text-xs font-semibold text-dark-text mb-1.5 flex items-center justify-between">
+                <span>Branch / Specialization</span>
+                {selectedCourse && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const b = window.prompt(`Add new branch/stream to ${selectedCourse.name}:`);
+                      if (!b || !b.trim()) return;
+                      try {
+                        await api.post(`/courses/${selectedCourse._id}/branches`, { branch: b.trim() });
+                        selectedCourse.branches.push(b.trim());
+                        setSelectedBranch(b.trim());
+                        onToast(`Added branch "${b.trim()}" to ${selectedCourse.name}.`);
+                      } catch (err) {
+                        onError(err.response?.data?.message || 'Failed to add branch.');
+                      }
+                    }}
+                    className="text-[10px] font-semibold text-primary hover:underline"
+                  >
+                    + Add Branch
+                  </button>
+                )}
+              </label>
+              <select
+                className="input-field"
+                value={selectedBranch}
+                onChange={(e) => setSelectedBranch(e.target.value)}
+              >
+                {branchOptions.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-semibold text-dark-text mb-1.5">
               {selectedCourse?.levelLabel || 'Class / Semester'}
@@ -481,34 +518,44 @@ const AdminContentManager = ({ courses, initialTarget, onToast, onError, onStats
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-dark-text mb-1.5">
-              {isSchool ? 'Stream' : 'Branch / Specialization'}
-            </label>
-            <select
-              className="input-field"
-              value={selectedBranch}
-              onChange={(e) => setSelectedBranch(e.target.value)}
-              disabled={isSchool && selectedLevel <= 10}
-            >
-              {branchOptions.map((b) => (
-                <option key={b} value={b}>{b}</option>
-              ))}
-            </select>
-            {isSchool && selectedLevel <= 10 && (
-              <p className="text-[11px] text-dark-muted mt-1">Auto-set for Classes 1–10</p>
-            )}
-          </div>
+          {isSchool && (
+            <div>
+              <label className="block text-xs font-semibold text-dark-text mb-1.5">Stream</label>
+              <select
+                className="input-field"
+                value={selectedBranch}
+                onChange={(e) => setSelectedBranch(e.target.value)}
+                disabled={selectedLevel <= 10}
+              >
+                {branchOptions.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+              {selectedLevel <= 10 && (
+                <p className="text-[11px] text-dark-muted mt-1">Auto-set for Classes 1–10</p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Live Student Path Bar */}
         <div className="bg-dark-bg border border-dark-border rounded-lg px-4 py-2.5 flex flex-wrap items-center gap-1.5 text-xs">
           <span className="text-dark-muted font-medium mr-1">Student Path:</span>
           <span className="font-semibold text-dark-text">{selectedCourseName || '—'}</span>
+          {!isSchool && (
+            <>
+              <ChevronRight size={13} className="text-dark-muted" />
+              <span className="font-semibold text-dark-text">{selectedBranch}</span>
+            </>
+          )}
           <ChevronRight size={13} className="text-dark-muted" />
           <span className="font-semibold text-dark-text">{getLevelOptionLabel(selectedLevel, selectedCourse)}</span>
-          <ChevronRight size={13} className="text-dark-muted" />
-          <span className="font-semibold text-dark-text">{selectedBranch}</span>
+          {isSchool && (
+            <>
+              <ChevronRight size={13} className="text-dark-muted" />
+              <span className="font-semibold text-dark-text">{selectedBranch}</span>
+            </>
+          )}
           {selectedSubject && (
             <>
               <ChevronRight size={13} className="text-dark-muted" />

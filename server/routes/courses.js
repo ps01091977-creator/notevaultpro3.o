@@ -1,5 +1,5 @@
 const express = require('express');
-const { getCourses, createCourse, updateCourse, deleteCourse } = require('../controllers/coursesController');
+const { getCourses, createCourse, addBranch, updateCourse, deleteCourse } = require('../controllers/coursesController');
 const { protect, admin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -7,6 +7,8 @@ const router = express.Router();
 router.route('/')
   .get(getCourses)
   .post(protect, admin, createCourse);
+
+router.post('/:id/branches', protect, admin, addBranch);
 
 router.route('/:id')
   .put(protect, admin, updateCourse)

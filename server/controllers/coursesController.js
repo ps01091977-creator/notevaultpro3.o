@@ -15,21 +15,31 @@ const getCourses = async (req, res, next) => {
   }
 };
 
+const normalizeKey = (str = '') => String(str).toLowerCase().replace(/[^a-z0-9]/g, '');
+
 // @desc    Create a course/board/exam
 // @route   POST /api/courses
 // @access  Private/Admin
 const createCourse = async (req, res, next) => {
   try {
     const { name, category, stream, description, levelLabel, durationYears, maxSemesters, branches } = req.body;
-    const courseExists = await Course.findOne({ name });
-
-    if (courseExists) {
+    const trimmedName = (name || '').trim();
+    if (!trimmedName) {
       res.status(400);
-      throw new Error('Course or board already exists');
+      throw new Error('Course or board name is required');
+    }
+
+    const allCourses = await Course.find({}, 'name').lean();
+    const incomingKey = normalizeKey(trimmedName);
+    const duplicate = allCourses.find((c) => normalizeKey(c.name) === incomingKey);
+
+    if (duplicate) {
+      res.status(400);
+      throw new Error(`"${duplicate.name}" already exists! Please select it instead of creating a duplicate.`);
     }
 
     const course = await Course.create({
-      name: name.trim(),
+      name: trimmedName,
       category: category || 'college',
       stream: stream || (category === 'school' ? 'School Boards' : 'General'),
       description: description || '',
@@ -40,6 +50,34 @@ const createCourse = async (req, res, next) => {
     });
 
     res.status(201).json(course);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Add a branch/stream to an existing course
+// @route   POST /api/courses/:id/branches
+// @access  Private/Admin
+const addBranch = async (req, res, next) => {
+  try {
+    const branch = (req.body.branch || '').trim();
+    if (!branch) {
+      res.status(400);
+      throw new Error('Branch name is required');
+    }
+    const course = await Course.findById(req.params.id);
+    if (!course) {
+      res.status(404);
+      throw new Error('Course not found');
+    }
+    const exists = course.branches.some((b) => normalizeKey(b) === normalizeKey(branch));
+    if (exists) {
+      res.status(400);
+      throw new Error(`Branch "${branch}" already exists in ${course.name}`);
+    }
+    course.branches.push(branch);
+    await course.save();
+    res.json(course);
   } catch (error) {
     next(error);
   }
@@ -88,4 +126,4 @@ const deleteCourse = async (req, res, next) => {
   }
 };
 
-module.exports = { getCourses, createCourse, updateCourse, deleteCourse };
+module.exports = { getCourses, createCourse, addBranch, updateCourse, deleteCourse };
