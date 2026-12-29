@@ -8,12 +8,13 @@ import {
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
+import AdminContentManager from '../components/AdminContentManager';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'content', label: 'Manage Content', icon: BookOpen },
   { id: 'courses', label: 'Boards & Courses', icon: GraduationCap },
-  { id: 'subjects', label: 'Subjects', icon: BookOpen },
-  { id: 'notes', label: 'Notes & Pricing', icon: FileText },
+  { id: 'notes', label: 'All Notes & Pricing', icon: FileText },
   { id: 'sales', label: 'Sales & Orders', icon: ShoppingBag },
   { id: 'users', label: 'Users & Roles', icon: Users },
   { id: 'settings', label: 'Site Settings', icon: Settings },
@@ -42,6 +43,7 @@ const AdminPanel = () => {
   const [salesData, setSalesData] = useState({ orders: [], totalRevenue: 0, totalOrders: 0 });
   const [users, setUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [contentTarget, setContentTarget] = useState(null);
 
   // Forms
   const [courseForm, setCourseForm] = useState({
@@ -96,6 +98,9 @@ const AdminPanel = () => {
       if (targetTab === 'overview') {
         const { data } = await api.get('/admin/overview');
         setOverview(data);
+      } else if (targetTab === 'content') {
+        const { data } = await api.get('/courses');
+        setCourses(data);
       } else if (targetTab === 'courses') {
         const { data } = await api.get('/courses');
         setCourses(data);
@@ -323,14 +328,8 @@ const AdminPanel = () => {
   );
 
   const openSubjectsForCourse = (courseObj) => {
-    setSubjectForm({
-      name: '',
-      course: courseObj.name,
-      department: courseObj.branches?.[0] || 'General',
-      semester: 1
-    });
-    setTab('subjects');
-    setTimeout(() => setSearchTerm(courseObj.name), 50);
+    setContentTarget({ category: courseObj.category || 'college', name: courseObj.name, ts: Date.now() });
+    setTab('content');
   };
 
   const openUploadForSubject = async (subjectObj) => {
@@ -536,13 +535,21 @@ const AdminPanel = () => {
           <div className="bg-dark-card border border-dark-border rounded-xl p-6 shadow-sm">
             <h2 className="text-base font-bold text-dark-text mb-4">Quick Actions</h2>
             <div className="flex flex-wrap gap-3">
+              <button onClick={() => setTab('content')} className="btn-primary text-sm">+ Add Subject, Folder & Upload Content</button>
               <button onClick={() => setTab('courses')} className="btn-secondary text-sm">+ Add Board / Course</button>
-              <button onClick={() => setTab('subjects')} className="btn-secondary text-sm">+ Add Subject</button>
-              <button onClick={() => { setTab('notes'); setUploadOpen(true); }} className="btn-primary text-sm">+ Upload Note (Free / Paid)</button>
+              <button onClick={() => setTab('notes')} className="btn-secondary text-sm">Edit All Note Prices</button>
               <button onClick={() => setTab('settings')} className="btn-secondary text-sm">Edit Home & Site Settings</button>
             </div>
           </div>
         </div>
+      ) : tab === 'content' ? (
+        <AdminContentManager
+          courses={courses}
+          initialTarget={contentTarget}
+          onToast={notify}
+          onError={showError}
+          onStatsChange={() => api.get('/admin/overview').then((r) => setOverview(r.data)).catch(() => {})}
+        />
       ) : tab === 'courses' ? (
         <div className="space-y-6">
           <form onSubmit={handleAddCourse} className="bg-dark-card border border-dark-border rounded-xl p-5 shadow-sm space-y-4">
@@ -574,14 +581,14 @@ const AdminPanel = () => {
             </div>
             <div className="flex flex-wrap items-end gap-4">
               <div>
-                <label className="block text-xs font-medium text-dark-muted mb-1">Duration (Years)</label>
-                <input type="number" min="1" max="12" className="input-field w-36" value={courseForm.durationYears} onChange={(e) => setCourseForm((p) => ({ ...p, durationYears: e.target.value }))} />
+                <label className="block text-xs font-medium text-dark-muted mb-1">Duration (Years) <span className="opacity-70">e.g. B.Tech = 4</span></label>
+                <input type="number" min="1" max="12" className="input-field w-44" value={courseForm.durationYears} onChange={(e) => setCourseForm((p) => ({ ...p, durationYears: e.target.value }))} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-dark-muted mb-1">
-                  Total {courseForm.levelLabel}s
+                  Total {courseForm.levelLabel}s <span className="opacity-70">e.g. B.Tech = 8</span>
                 </label>
-                <input type="number" min="1" max="12" className="input-field w-40" value={courseForm.maxSemesters} onChange={(e) => setCourseForm((p) => ({ ...p, maxSemesters: e.target.value }))} />
+                <input type="number" min="1" max="12" className="input-field w-48" value={courseForm.maxSemesters} onChange={(e) => setCourseForm((p) => ({ ...p, maxSemesters: e.target.value }))} />
               </div>
               <div>
                 <label className="block text-xs font-medium text-dark-muted mb-1">Level Label</label>
