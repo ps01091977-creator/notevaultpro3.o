@@ -75,16 +75,16 @@ const Home = () => {
     <div className="max-w-7xl mx-auto space-y-16 pb-8">
 
       {/* ----------------- HERO SECTION ----------------- */}
-      <section className="bg-dark-card border border-dark-border rounded-2xl p-8 sm:p-12 lg:p-16 shadow-sm">
-        <div className="flex flex-col lg:flex-row items-center gap-12">
+      <section className="bg-dark-card border border-dark-border rounded-2xl p-5 sm:p-10 lg:p-14 shadow-sm">
+        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
           {/* Left Content */}
-          <div className="flex-1 space-y-6 max-w-2xl">
+          <div className="flex-1 space-y-5 sm:space-y-6 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wide">
-              <GraduationCap size={15} />
+              <GraduationCap size={14} />
               Academic Resource Platform
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-bold leading-tight tracking-tight text-dark-text">
+            <h1 className="text-2xl sm:text-5xl font-bold leading-tight tracking-tight text-dark-text">
               {settings?.heroTitle || 'Master Your Engineering Exams'}
             </h1>
 

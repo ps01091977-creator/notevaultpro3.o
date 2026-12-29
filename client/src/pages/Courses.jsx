@@ -199,12 +199,10 @@ const Courses = () => {
     if (selectedCategory) {
       items.push(selectedCategory === 'school' ? 'School' : selectedCategory === 'college' ? 'College' : 'Competitive');
     }
-    if (selectedStream && !isSchool) items.push(selectedStream);
     if (selectedCourse) items.push(selectedCourse.name);
     if (isSchool && selectedSemester) items.push(`Class ${selectedSemester}`);
-    if (!isSchool && selectedYear) items.push(selectedYear);
     if (selectedBranch) items.push(selectedBranch);
-    if (!isSchool && selectedSemester) items.push(`${selectedCourse?.levelLabel || 'Semester'} ${selectedSemester}`);
+    if (!isSchool && selectedSemester) items.push(`${selectedCourse?.levelLabel || 'Sem'} ${selectedSemester}`);
     if (selectedMaterial) items.push(selectedMaterial);
     if (selectedSubject) items.push(selectedSubject.name);
     return items;
@@ -303,40 +301,59 @@ const Courses = () => {
     <div className="w-full flex flex-col gap-6 max-w-6xl mx-auto pb-12">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-dark-text">
-            Explore All Courses & Boards
+          <h1 className="text-xl sm:text-3xl font-bold text-dark-text tracking-tight">
+            Courses & Boards
           </h1>
-          <p className="text-dark-muted mt-1 text-sm sm:text-base">
-            School notes (Classes 1–12, all boards), all college streams & competitive exams in one place.
+          <p className="text-dark-muted mt-0.5 text-xs sm:text-base">
+            School (Class 1–12), college streams & competitive exams.
           </p>
         </div>
         {user?.role === 'admin' && (
           <button
             onClick={() => setIsAddCourseOpen(true)}
-            className="btn-primary text-sm inline-flex items-center gap-1.5 w-fit shrink-0"
+            className="btn-primary text-xs sm:text-sm py-2 px-3.5 inline-flex items-center gap-1.5 w-fit shrink-0"
           >
-            <Plus size={16} /> Add Board / Course
+            <Plus size={15} /> Add Board / Course
           </button>
         )}
       </div>
 
-      {/* Stepper */}
-      <div className="bg-dark-card border border-dark-border rounded-xl p-4 sm:p-5 shadow-sm">
-        <div className="flex items-center justify-between relative">
-          <div className="absolute left-0 top-5 w-full h-0.5 bg-dark-border hidden md:block"></div>
+      {/* Stepper: Compact Progress Bar on Mobile, Full Steps on Desktop */}
+      <div className="bg-dark-card border border-dark-border rounded-xl p-3.5 sm:p-5 shadow-sm">
+        {/* Mobile formal progress bar */}
+        <div className="md:hidden space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-dark-text">
+              {steps[currentStepIndex]?.label}
+            </span>
+            <span className="text-dark-muted font-medium">
+              Step {currentStepIndex + 1} of {steps.length}
+            </span>
+          </div>
+          <div className="h-1.5 w-full bg-dark-bg rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-300"
+              style={{ width: `${steps.length > 0 ? ((currentStepIndex + 1) / steps.length) * 100 : 0}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Desktop full stepper */}
+        <div className="hidden md:flex items-center justify-between relative">
+          <div className="absolute left-0 top-5 w-full h-0.5 bg-dark-border"></div>
           <div
-            className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-300 hidden md:block"
+            className="absolute left-0 top-5 h-0.5 bg-primary transition-all duration-300"
             style={{ width: `${steps.length > 1 ? (currentStepIndex / (steps.length - 1)) * 100 : 0}%` }}
           ></div>
 
-          <div className="flex justify-start md:justify-between w-full relative z-10 overflow-x-auto pb-1 md:pb-0 hide-scrollbar gap-4 md:gap-0">
+          <div className="flex justify-between w-full relative z-10">
             {steps.map((step, idx) => {
               const isActive = idx === currentStepIndex;
               const isCompleted = idx < currentStepIndex;
               return (
-                <div key={step.id} className="flex flex-col items-center gap-1.5 min-w-[66px] shrink-0">
+                <div key={step.id} className="flex flex-col items-center gap-1.5 min-w-[68px] shrink-0">
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center text-sm transition-colors border
                     ${isActive ? 'bg-primary border-primary text-white' :
@@ -354,54 +371,63 @@ const Courses = () => {
         </div>
       </div>
 
-      {/* Breadcrumbs */}
+      {/* Breadcrumbs — Clean single-line scrollable on mobile */}
       {breadcrumbs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+        <div className="flex items-center gap-1.5 text-xs overflow-x-auto hide-scrollbar whitespace-nowrap py-0.5 -mt-2">
           <button
             onClick={() => updateParams({})}
-            className="text-dark-muted hover:text-primary font-medium mr-1"
+            className="text-dark-muted hover:text-primary font-medium shrink-0"
           >
             All
           </button>
           {breadcrumbs.map((item, idx) => (
             <React.Fragment key={`${item}-${idx}`}>
-              <ChevronRight size={14} className="text-dark-muted" />
-              <span className="px-2.5 py-0.5 rounded-md bg-primary/10 text-primary font-medium">{item}</span>
+              <span className="text-dark-muted/60 shrink-0">/</span>
+              <span className={`shrink-0 ${idx === breadcrumbs.length - 1 ? 'text-primary font-semibold' : 'text-dark-muted font-medium'}`}>
+                {item}
+              </span>
             </React.Fragment>
           ))}
         </div>
       )}
 
       {/* Main Selection Panel */}
-      <div className="bg-dark-card border border-dark-border rounded-xl p-5 sm:p-8 min-h-[380px] flex flex-col shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-dark-border">
-          <h2 className="text-lg sm:text-xl font-semibold text-dark-text">
-            {currentStep === 'category' && 'Choose Education Level'}
-            {currentStep === 'stream' && 'Choose Your Field / Stream'}
-            {currentStep === 'course' && (isSchool ? 'Choose Your School Board' : 'Choose Your Course / Exam')}
-            {currentStep === 'class' && `Choose Class (${selectedCourse?.name})`}
-            {currentStep === 'year' && `Choose Year (${selectedCourse?.name})`}
-            {currentStep === 'branch' && (isSchool ? `Choose Stream (Class ${selectedSemester})` : 'Choose Branch / Specialization')}
-            {currentStep === 'semester' && `Choose ${selectedCourse?.levelLabel || 'Semester'}`}
-            {currentStep === 'material' && 'Choose Material Type'}
-            {currentStep === 'subject' && 'Choose Subject'}
-          </h2>
+      <div className="bg-dark-card border border-dark-border rounded-xl p-4 sm:p-7 min-h-[300px] sm:min-h-[360px] flex flex-col shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-dark-border">
+          <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
+            <h2 className="text-base sm:text-xl font-semibold text-dark-text">
+              {currentStep === 'category' && 'Choose Education Level'}
+              {currentStep === 'stream' && 'Choose Your Field / Stream'}
+              {currentStep === 'course' && (isSchool ? 'Choose Your School Board' : 'Choose Your Course / Exam')}
+              {currentStep === 'class' && `Choose Class (${selectedCourse?.name})`}
+              {currentStep === 'year' && `Choose Year (${selectedCourse?.name})`}
+              {currentStep === 'branch' && (isSchool ? `Choose Stream (Class ${selectedSemester})` : 'Choose Branch / Specialization')}
+              {currentStep === 'semester' && `Choose ${selectedCourse?.levelLabel || 'Semester'}`}
+              {currentStep === 'material' && 'Choose Material Type'}
+              {currentStep === 'subject' && 'Choose Subject'}
+            </h2>
+            {currentStepIndex > 0 && (
+              <button onClick={() => navigate(-1)} className="sm:hidden btn-secondary text-xs py-1.5 px-2.5 inline-flex items-center gap-1 shrink-0">
+                <ArrowLeft size={14} /> Back
+              </button>
+            )}
+          </div>
 
           <div className="flex items-center gap-2.5">
             {(currentStep === 'course' || currentStep === 'stream') && (
-              <div className="relative">
+              <div className="relative flex-1 sm:flex-none">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search..."
-                  className="input-field pl-8 py-1.5 w-44 sm:w-56 text-sm"
+                  className="input-field pl-8 py-2 w-full sm:w-56 text-sm"
                 />
               </div>
             )}
             {currentStepIndex > 0 && (
-              <button onClick={() => navigate(-1)} className="btn-secondary text-sm py-1.5 px-3 inline-flex items-center gap-1.5">
+              <button onClick={() => navigate(-1)} className="hidden sm:inline-flex btn-secondary text-sm py-1.5 px-3 items-center gap-1.5">
                 <ArrowLeft size={15} /> Back
               </button>
             )}
@@ -553,7 +579,7 @@ const Courses = () => {
 
           {/* Step: Branch / Stream */}
           {currentStep === 'branch' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {courseBranches.map((branch) => (
                 <button
                   key={branch}
@@ -568,7 +594,7 @@ const Courses = () => {
                     if (isSchool && selectedSemester) next.semester = String(selectedSemester);
                     updateParams(next);
                   }}
-                  className="p-5 rounded-xl bg-dark-bg border border-dark-border hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center gap-2.5 text-center transition-colors"
+                  className="p-4 sm:p-5 rounded-xl bg-dark-bg border border-dark-border hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center gap-2 text-center transition-colors"
                 >
                   <div className="w-10 h-10 rounded-lg bg-dark-card border border-dark-border flex items-center justify-center text-primary">
                     <GitBranch size={19} />
@@ -612,7 +638,7 @@ const Courses = () => {
 
           {/* Step: Material */}
           {currentStep === 'material' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
               {materialTypes.map((material) => (
                 <button
                   key={material}
@@ -628,7 +654,7 @@ const Courses = () => {
                     if (selectedYear && !isSchool) next.year = selectedYear;
                     updateParams(next);
                   }}
-                  className="p-5 rounded-xl bg-dark-bg border border-dark-border hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center gap-3 transition-colors"
+                  className="p-4 sm:p-5 rounded-xl bg-dark-bg border border-dark-border hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center gap-2.5 transition-colors"
                 >
                   <div className="w-11 h-11 rounded-lg bg-dark-card border border-dark-border flex items-center justify-center text-primary">
                     <FolderKanban size={22} />
@@ -672,14 +698,26 @@ const Courses = () => {
                     </div>
                   ))}
                   {subjects.length === 0 && (
-                    <div className="col-span-full py-12 text-center bg-dark-bg border border-dark-border border-dashed rounded-xl">
-                      <Search size={32} className="text-dark-muted mx-auto mb-3 opacity-60" />
-                      <h3 className="text-base font-semibold text-dark-text mb-1">No subjects found yet</h3>
-                      <p className="text-sm text-dark-muted">
-                        {user?.role === 'admin'
-                          ? 'Use the form below to add the first subject.'
-                          : 'Content for this selection is coming soon.'}
-                      </p>
+                    <div className="col-span-full py-10 px-4 text-center bg-dark-bg border border-dark-border border-dashed rounded-xl space-y-3">
+                      <Search size={28} className="text-dark-muted mx-auto opacity-50" />
+                      <div>
+                        <h3 className="text-base font-semibold text-dark-text">No subjects found yet</h3>
+                        <p className="text-xs sm:text-sm text-dark-muted mt-1">
+                          {user?.role === 'admin'
+                            ? 'Use the form below to add the first subject.'
+                            : 'Content for this selection is coming soon.'}
+                        </p>
+                      </div>
+                      {user?.role !== 'admin' && (
+                        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                          <button onClick={() => navigate(-1)} className="btn-secondary text-xs py-2 px-4">
+                            Go Back
+                          </button>
+                          <button onClick={() => navigate('/search')} className="btn-primary text-xs py-2 px-4">
+                            Search Notes
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

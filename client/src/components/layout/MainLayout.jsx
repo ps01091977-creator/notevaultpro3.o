@@ -211,20 +211,20 @@ const MainLayout = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col h-full overflow-hidden w-full">
         {/* Top Navbar */}
-        <header className="h-16 bg-dark-card border-b border-dark-border flex items-center justify-between gap-4 px-4 sm:px-6 z-[100] sticky top-0">
-          <div className="flex items-center gap-3 shrink-0">
+        <header className="h-14 sm:h-16 bg-dark-card border-b border-dark-border flex items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-6 z-[100] sticky top-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
             <button
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Open menu"
-              className="p-2 rounded-lg hover:bg-dark-cardHover text-dark-muted hover:text-dark-text transition-colors"
+              className="p-2 -ml-1 rounded-lg hover:bg-dark-cardHover text-dark-muted hover:text-dark-text transition-colors"
             >
-              <Menu size={22} />
+              <Menu size={21} />
             </button>
-            <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center font-bold text-sm text-white">
+            <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
+              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center font-bold text-xs sm:text-sm text-white shrink-0">
                 NV
               </div>
-              <span className="text-lg font-bold text-dark-text tracking-tight hidden lg:block">
+              <span className="text-base sm:text-lg font-bold text-dark-text tracking-tight whitespace-nowrap sm:hidden lg:block">
                 NoteVault Pro
               </span>
             </div>
@@ -384,7 +384,7 @@ const MainLayout = () => {
         </header>
 
         {/* Page Content */}
-        <main id="main-scroll" className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main id="main-scroll" className="flex-1 overflow-y-auto px-3.5 py-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
