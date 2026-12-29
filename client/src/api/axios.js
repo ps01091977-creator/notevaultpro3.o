@@ -9,7 +9,7 @@ if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' |
   if (envUrl && !envUrl.includes('localhost')) {
     baseURL = envUrl;
   } else {
-    baseURL = 'https://notevaultpro3-o-backend.onrender.com/api';
+    baseURL = 'https://nvp-xwdh.onrender.com/api';
   }
 }
 
