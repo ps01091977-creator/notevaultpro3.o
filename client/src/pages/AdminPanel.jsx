@@ -54,7 +54,8 @@ const AdminPanel = () => {
 
   // Note Upload modal
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [noteForm, setNoteForm] = useState({ title: '', subject: '', section: 'notes', type: 'pdf', price: 0, previewText: '', content: '' });
+  const [noteForm, setNoteForm] = useState({ title: '', subject: '', folder: '', newFolderName: '', section: 'notes', type: 'pdf', price: 0, previewText: '', content: '' });
+  const [subjectFolders, setSubjectFolders] = useState([]);
   const [noteFile, setNoteFile] = useState(null);
   const [uploadingNote, setUploadingNote] = useState(false);
 
@@ -306,6 +307,54 @@ const AdminPanel = () => {
     }
   };
 
+  useEffect(() => {
+    if (!noteForm.subject) {
+      setSubjectFolders([]);
+      return;
+    }
+    api.get(`/folders?subject=${noteForm.subject}`)
+      .then(({ data }) => setSubjectFolders(data || []))
+      .catch(() => setSubjectFolders([]));
+  }, [noteForm.subject]);
+
+  const selectedCourseObj = useMemo(
+    () => courses.find((c) => c.name === subjectForm.course) || null,
+    [courses, subjectForm.course]
+  );
+
+  const openSubjectsForCourse = (courseObj) => {
+    setSubjectForm({
+      name: '',
+      course: courseObj.name,
+      department: courseObj.branches?.[0] || 'General',
+      semester: 1
+    });
+    setTab('subjects');
+    setTimeout(() => setSearchTerm(courseObj.name), 50);
+  };
+
+  const openUploadForSubject = async (subjectObj) => {
+    if (notes.length === 0) {
+      try {
+        const [nRes, sRes] = await Promise.all([api.get('/notes'), api.get('/subjects')]);
+        setNotes(nRes.data);
+        setSubjects(sRes.data);
+      } catch (e) {}
+    }
+    setNoteForm({
+      title: '',
+      subject: subjectObj._id,
+      folder: '',
+      newFolderName: '',
+      section: 'notes',
+      type: 'pdf',
+      price: 0,
+      previewText: '',
+      content: ''
+    });
+    setUploadOpen(true);
+  };
+
   const handleUploadNote = async (e) => {
     e.preventDefault();
     if (noteForm.type === 'pdf' && !noteFile) {
@@ -314,6 +363,14 @@ const AdminPanel = () => {
     }
     try {
       setUploadingNote(true);
+      let folderId = noteForm.folder || undefined;
+      if (noteForm.newFolderName.trim()) {
+        const fRes = await api.post('/folders', {
+          name: noteForm.newFolderName.trim(),
+          subject: noteForm.subject
+        });
+        folderId = fRes.data._id;
+      }
       let fileUrl = '';
       if (noteForm.type === 'pdf' && noteFile) {
         const fd = new FormData();
@@ -322,13 +379,19 @@ const AdminPanel = () => {
         fileUrl = up.data.fileUrl;
       }
       const { data } = await api.post('/notes', {
-        ...noteForm,
+        title: noteForm.title,
+        subject: noteForm.subject,
+        ...(folderId ? { folder: folderId } : {}),
+        section: noteForm.section,
+        type: noteForm.type,
+        content: noteForm.content,
+        previewText: noteForm.previewText,
         price: Math.max(0, Number(noteForm.price) || 0),
         fileUrl
       });
       setNotes((p) => [data, ...p]);
       setUploadOpen(false);
-      setNoteForm({ title: '', subject: '', section: 'notes', type: 'pdf', price: 0, previewText: '', content: '' });
+      setNoteForm({ title: '', subject: '', folder: '', newFolderName: '', section: 'notes', type: 'pdf', price: 0, previewText: '', content: '' });
       setNoteFile(null);
       notify(`Uploaded "${data.title}".`);
     } catch (err) {
@@ -484,23 +547,52 @@ const AdminPanel = () => {
         <div className="space-y-6">
           <form onSubmit={handleAddCourse} className="bg-dark-card border border-dark-border rounded-xl p-5 shadow-sm space-y-4">
             <h2 className="text-base font-bold text-dark-text">Add New Board / Course / Exam</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <input className="input-field" placeholder="Name (e.g. Odisha Board)" required value={courseForm.name} onChange={(e) => setCourseForm((p) => ({ ...p, name: e.target.value }))} />
-              <select className="input-field" value={courseForm.category} onChange={(e) => {
-                const cat = e.target.value;
-                setCourseForm((p) => ({ ...p, category: cat, levelLabel: cat === 'school' ? 'Class' : cat === 'competitive' ? 'Stage' : 'Semester', durationYears: cat === 'school' ? 12 : 3, maxSemesters: cat === 'school' ? 12 : 6, stream: cat === 'school' ? 'School Boards' : '' }));
-              }}>
-                <option value="school">School Board</option>
-                <option value="college">College / University</option>
-                <option value="competitive">Competitive Exam</option>
-              </select>
-              <input className="input-field" placeholder="Stream / Field" value={courseForm.stream} onChange={(e) => setCourseForm((p) => ({ ...p, stream: e.target.value }))} />
-              <input className="input-field" placeholder="Branches (comma sep)" value={courseForm.branchesText} onChange={(e) => setCourseForm((p) => ({ ...p, branchesText: e.target.value }))} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Board / Course Name</label>
+                <input className="input-field" placeholder="e.g. Odisha Board or B.Sc AI" required value={courseForm.name} onChange={(e) => setCourseForm((p) => ({ ...p, name: e.target.value }))} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Category</label>
+                <select className="input-field" value={courseForm.category} onChange={(e) => {
+                  const cat = e.target.value;
+                  setCourseForm((p) => ({ ...p, category: cat, levelLabel: cat === 'school' ? 'Class' : cat === 'competitive' ? 'Stage' : 'Semester', durationYears: cat === 'school' ? 12 : 3, maxSemesters: cat === 'school' ? 12 : 6, stream: cat === 'school' ? 'School Boards' : '' }));
+                }}>
+                  <option value="school">School Board</option>
+                  <option value="college">College / University</option>
+                  <option value="competitive">Competitive Exam</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Field / Stream Group</label>
+                <input className="input-field" placeholder="e.g. Engineering, Science, School Boards" value={courseForm.stream} onChange={(e) => setCourseForm((p) => ({ ...p, stream: e.target.value }))} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Branches / Streams (comma separated)</label>
+                <input className="input-field" placeholder="General, Science (PCM), Commerce" value={courseForm.branchesText} onChange={(e) => setCourseForm((p) => ({ ...p, branchesText: e.target.value }))} />
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <input type="number" min="1" max="12" className="input-field w-32" value={courseForm.durationYears} onChange={(e) => setCourseForm((p) => ({ ...p, durationYears: e.target.value }))} placeholder="Years" />
-              <input type="number" min="1" max="12" className="input-field w-36" value={courseForm.maxSemesters} onChange={(e) => setCourseForm((p) => ({ ...p, maxSemesters: e.target.value }))} placeholder="Classes/Sems" />
-              <button type="submit" className="btn-primary text-sm inline-flex items-center gap-1.5"><Plus size={15} /> Add</button>
+            <div className="flex flex-wrap items-end gap-4">
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Duration (Years)</label>
+                <input type="number" min="1" max="12" className="input-field w-36" value={courseForm.durationYears} onChange={(e) => setCourseForm((p) => ({ ...p, durationYears: e.target.value }))} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">
+                  Total {courseForm.levelLabel}s
+                </label>
+                <input type="number" min="1" max="12" className="input-field w-40" value={courseForm.maxSemesters} onChange={(e) => setCourseForm((p) => ({ ...p, maxSemesters: e.target.value }))} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Level Label</label>
+                <select className="input-field w-36" value={courseForm.levelLabel} onChange={(e) => setCourseForm((p) => ({ ...p, levelLabel: e.target.value }))}>
+                  <option value="Class">Class</option>
+                  <option value="Semester">Semester</option>
+                  <option value="Year">Year</option>
+                  <option value="Stage">Stage</option>
+                </select>
+              </div>
+              <button type="submit" className="btn-primary text-sm inline-flex items-center gap-1.5 py-2.5"><Plus size={15} /> Add Board / Course</button>
             </div>
           </form>
 
@@ -517,7 +609,7 @@ const AdminPanel = () => {
                   <th className="p-3.5">Category</th>
                   <th className="p-3.5">Stream</th>
                   <th className="p-3.5">Levels</th>
-                  <th className="p-3.5 text-right">Action</th>
+                  <th className="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -527,8 +619,14 @@ const AdminPanel = () => {
                     <td className="p-3.5 uppercase text-xs text-dark-muted">{c.category}</td>
                     <td className="p-3.5 text-dark-muted">{c.stream}</td>
                     <td className="p-3.5 text-dark-muted">{c.maxSemesters} {c.levelLabel}(s)</td>
-                    <td className="p-3.5 text-right">
-                      <button onClick={() => handleDeleteCourse(c._id, c.name)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md"><Trash2 size={15} /></button>
+                    <td className="p-3.5 text-right whitespace-nowrap space-x-2">
+                      <button
+                        onClick={() => openSubjectsForCourse(c)}
+                        className="btn-secondary py-1 px-2.5 text-xs inline-flex items-center gap-1"
+                      >
+                        <BookOpen size={13} /> + Subjects
+                      </button>
+                      <button onClick={() => handleDeleteCourse(c._id, c.name)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md align-middle"><Trash2 size={15} /></button>
                     </td>
                   </tr>
                 ))}
@@ -538,15 +636,49 @@ const AdminPanel = () => {
         </div>
       ) : tab === 'subjects' ? (
         <div className="space-y-6">
-          <form onSubmit={handleAddSubject} className="bg-dark-card border border-dark-border rounded-xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-            <input className="input-field" placeholder="Subject name" required value={subjectForm.name} onChange={(e) => setSubjectForm((p) => ({ ...p, name: e.target.value }))} />
-            <select className="input-field" required value={subjectForm.course} onChange={(e) => setSubjectForm((p) => ({ ...p, course: e.target.value }))}>
-              <option value="">Select Board/Course</option>
-              {courses.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
-            </select>
-            <input className="input-field" placeholder="Branch/Stream (e.g. CSE)" value={subjectForm.department} onChange={(e) => setSubjectForm((p) => ({ ...p, department: e.target.value }))} />
-            <input type="number" min="1" max="12" className="input-field" placeholder="Class/Sem (1-12)" value={subjectForm.semester} onChange={(e) => setSubjectForm((p) => ({ ...p, semester: e.target.value }))} />
-            <button type="submit" className="btn-primary text-sm inline-flex items-center justify-center gap-1.5"><Plus size={15} /> Add Subject</button>
+          <form onSubmit={handleAddSubject} className="bg-dark-card border border-dark-border rounded-xl p-5 shadow-sm space-y-4">
+            <h2 className="text-base font-bold text-dark-text">Add Subject Inside a Board / Course</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Board / Course</label>
+                <select
+                  className="input-field"
+                  required
+                  value={subjectForm.course}
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    const found = courses.find((c) => c.name === name);
+                    setSubjectForm((p) => ({
+                      ...p,
+                      course: name,
+                      department: found?.branches?.[0] || 'General'
+                    }));
+                  }}
+                >
+                  <option value="">Select Board/Course</option>
+                  {courses.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Branch / Stream</label>
+                {selectedCourseObj?.branches?.length > 0 ? (
+                  <select className="input-field" value={subjectForm.department} onChange={(e) => setSubjectForm((p) => ({ ...p, department: e.target.value }))}>
+                    {selectedCourseObj.branches.map((b) => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                ) : (
+                  <input className="input-field" placeholder="e.g. CSE / General" value={subjectForm.department} onChange={(e) => setSubjectForm((p) => ({ ...p, department: e.target.value }))} />
+                )}
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">{selectedCourseObj?.levelLabel || 'Class / Sem'} (1–{selectedCourseObj?.maxSemesters || 12})</label>
+                <input type="number" min="1" max={selectedCourseObj?.maxSemesters || 12} className="input-field" value={subjectForm.semester} onChange={(e) => setSubjectForm((p) => ({ ...p, semester: e.target.value }))} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Subject Name</label>
+                <input className="input-field" placeholder="e.g. Physics, DBMS" required value={subjectForm.name} onChange={(e) => setSubjectForm((p) => ({ ...p, name: e.target.value }))} />
+              </div>
+              <button type="submit" className="btn-primary text-sm inline-flex items-center justify-center gap-1.5 py-2.5"><Plus size={15} /> Add Subject</button>
+            </div>
           </form>
 
           <div className="relative max-w-sm">
@@ -562,7 +694,7 @@ const AdminPanel = () => {
                   <th className="p-3.5">Board / Course</th>
                   <th className="p-3.5">Branch / Stream</th>
                   <th className="p-3.5">Class / Sem</th>
-                  <th className="p-3.5 text-right">Action</th>
+                  <th className="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -572,8 +704,14 @@ const AdminPanel = () => {
                     <td className="p-3.5 text-dark-muted">{s.course}</td>
                     <td className="p-3.5 text-dark-muted">{s.department}</td>
                     <td className="p-3.5 text-dark-muted">{s.semester}</td>
-                    <td className="p-3.5 text-right">
-                      <button onClick={() => handleDeleteSubject(s._id)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md"><Trash2 size={15} /></button>
+                    <td className="p-3.5 text-right whitespace-nowrap space-x-2">
+                      <button
+                        onClick={() => openUploadForSubject(s)}
+                        className="btn-secondary py-1 px-2.5 text-xs inline-flex items-center gap-1"
+                      >
+                        <Plus size={13} /> Upload Note
+                      </button>
+                      <button onClick={() => handleDeleteSubject(s._id)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md align-middle"><Trash2 size={15} /></button>
                     </td>
                   </tr>
                 ))}
@@ -786,33 +924,70 @@ const AdminPanel = () => {
               <button onClick={() => setUploadOpen(false)} className="p-1 text-dark-muted hover:text-dark-text"><X size={18} /></button>
             </div>
             <form onSubmit={handleUploadNote} className="space-y-4">
-              <input className="input-field" placeholder="Note Title" required value={noteForm.title} onChange={(e) => setNoteForm((p) => ({ ...p, title: e.target.value }))} />
-              <div className="grid grid-cols-2 gap-3">
-                <select className="input-field" required value={noteForm.subject} onChange={(e) => setNoteForm((p) => ({ ...p, subject: e.target.value }))}>
-                  <option value="">Select Subject</option>
-                  {subjects.map((s) => <option key={s._id} value={s._id}>{s.course} — {s.name}</option>)}
-                </select>
-                <select className="input-field" value={noteForm.section} onChange={(e) => setNoteForm((p) => ({ ...p, section: e.target.value }))}>
-                  <option value="notes">Notes</option>
-                  <option value="pyqs">PYQs</option>
-                  <option value="quantum">Quantum</option>
-                  <option value="syllabus">Syllabus</option>
-                </select>
+              <div>
+                <label className="block text-xs font-medium text-dark-muted mb-1">Note Title</label>
+                <input className="input-field" placeholder="e.g. Unit 1 Complete Handwritten Notes" required value={noteForm.title} onChange={(e) => setNoteForm((p) => ({ ...p, title: e.target.value }))} />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Subject</label>
+                  <select className="input-field" required value={noteForm.subject} onChange={(e) => setNoteForm((p) => ({ ...p, subject: e.target.value, folder: '' }))}>
+                    <option value="">Select Subject</option>
+                    {subjects.map((s) => <option key={s._id} value={s._id}>{s.course} — {s.name} ({s.department})</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Material Section</label>
+                  <select className="input-field" value={noteForm.section} onChange={(e) => setNoteForm((p) => ({ ...p, section: e.target.value }))}>
+                    <option value="notes">Notes</option>
+                    <option value="pyqs">PYQs</option>
+                    <option value="quantum">Quantum</option>
+                    <option value="syllabus">Syllabus</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Select Existing Folder (Unit / Chapter)</label>
+                  <select className="input-field" value={noteForm.folder} onChange={(e) => setNoteForm((p) => ({ ...p, folder: e.target.value }))}>
+                    <option value="">No existing folder</option>
+                    {subjectFolders.map((f) => <option key={f._id} value={f._id}>{f.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Or Create New Folder</label>
+                  <input className="input-field" placeholder="e.g. Unit 1 / Chapter 1" value={noteForm.newFolderName} onChange={(e) => setNoteForm((p) => ({ ...p, newFolderName: e.target.value }))} />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <input type="number" min="0" className="input-field" placeholder="Price ₹ (0 = Free)" value={noteForm.price} onChange={(e) => setNoteForm((p) => ({ ...p, price: e.target.value }))} />
-                <select className="input-field" value={noteForm.type} onChange={(e) => setNoteForm((p) => ({ ...p, type: e.target.value }))}>
-                  <option value="pdf">PDF Upload</option>
-                  <option value="text">Text Note</option>
-                </select>
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Price (₹ INR, 0 = Free)</label>
+                  <input type="number" min="0" className="input-field" value={noteForm.price} onChange={(e) => setNoteForm((p) => ({ ...p, price: e.target.value }))} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">File Type</label>
+                  <select className="input-field" value={noteForm.type} onChange={(e) => setNoteForm((p) => ({ ...p, type: e.target.value }))}>
+                    <option value="pdf">PDF Upload</option>
+                    <option value="text">Text Note</option>
+                  </select>
+                </div>
               </div>
               {Number(noteForm.price) > 0 && (
-                <input className="input-field" placeholder="Preview text (shown before purchase)" value={noteForm.previewText} onChange={(e) => setNoteForm((p) => ({ ...p, previewText: e.target.value }))} />
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Preview Text (shown before purchase)</label>
+                  <input className="input-field" placeholder="e.g. 40 pages clean handwritten notes + solved PYQs" value={noteForm.previewText} onChange={(e) => setNoteForm((p) => ({ ...p, previewText: e.target.value }))} />
+                </div>
               )}
               {noteForm.type === 'pdf' ? (
-                <input type="file" accept=".pdf" required onChange={(e) => setNoteFile(e.target.files[0])} className="input-field py-2" />
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Upload PDF File</label>
+                  <input type="file" accept=".pdf" required onChange={(e) => setNoteFile(e.target.files[0])} className="input-field py-2" />
+                </div>
               ) : (
-                <textarea rows="4" required className="input-field resize-none" placeholder="Write note content..." value={noteForm.content} onChange={(e) => setNoteForm((p) => ({ ...p, content: e.target.value }))} />
+                <div>
+                  <label className="block text-xs font-medium text-dark-muted mb-1">Note Content</label>
+                  <textarea rows="4" required className="input-field resize-none" placeholder="Write note content..." value={noteForm.content} onChange={(e) => setNoteForm((p) => ({ ...p, content: e.target.value }))} />
+                </div>
               )}
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setUploadOpen(false)} className="btn-secondary text-sm">Cancel</button>

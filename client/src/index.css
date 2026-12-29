@@ -15,6 +15,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --color-bg: #0f172a;
     --color-card: #1e293b;
     --color-card-hover: #334155;
