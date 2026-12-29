@@ -186,12 +186,21 @@ const MainLayout = () => {
                     <span>Logout</span>
                   </button>
                 ) : (
-                  <button
-                    onClick={() => { setIsSidebarOpen(false); navigate('/login'); }}
-                    className="btn-primary w-full text-sm"
-                  >
-                    Login / Sign Up
-                  </button>
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => { setIsSidebarOpen(false); navigate('/login'); }}
+                      className="btn-primary w-full text-sm"
+                    >
+                      Login / Sign Up
+                    </button>
+                    <button
+                      onClick={() => { setIsSidebarOpen(false); navigate('/admin'); }}
+                      className="btn-secondary w-full text-sm inline-flex items-center justify-center gap-2"
+                    >
+                      <ShieldCheck size={16} className="text-primary" />
+                      Admin Login
+                    </button>
+                  </div>
                 )}
               </div>
             </motion.aside>
@@ -255,12 +264,28 @@ const MainLayout = () => {
               {!user && (
                 <div className="flex items-center gap-2 ml-3 pl-4 border-l border-dark-border">
                   <button
+                    onClick={() => navigate('/admin')}
+                    className="px-3 py-2 rounded-lg text-sm font-medium text-dark-muted hover:text-primary hover:bg-dark-cardHover inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <ShieldCheck size={15} />
+                    Admin
+                  </button>
+                  <button
                     onClick={() => navigate('/login')}
                     className="btn-primary text-sm py-2 px-4"
                   >
                     Login
                   </button>
                 </div>
+              )}
+              {user?.role === 'admin' && (
+                <button
+                  onClick={() => navigate('/admin')}
+                  className="ml-2 px-3 py-2 rounded-lg text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <ShieldCheck size={15} />
+                  Admin Panel
+                </button>
               )}
             </nav>
 

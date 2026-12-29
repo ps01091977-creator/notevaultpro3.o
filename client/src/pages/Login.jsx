@@ -112,6 +112,15 @@ const Login = () => {
             Sign Up
           </Link>
         </p>
+
+        <div className="mt-5 pt-4 border-t border-dark-border text-center">
+          <Link
+            to="/admin"
+            className="text-xs font-medium text-dark-muted hover:text-primary transition-colors"
+          >
+            Administrator? Sign in to Admin Panel →
+          </Link>
+        </div>
       </div>
     </div>
   );
